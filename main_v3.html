@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Shop Accounting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --gray: #95a5a6;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            flex: 1;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .shop-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.9rem;
+        }
+
+        .shop-info div {
+            flex: 1;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--success);
+        }
+
+        .date-display {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 0;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+        }
+
+        .input-field.numeric {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .number-pad-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .delete-expense-btn {
+            padding: 8px 12px !important;
+            font-size: 0.8rem !important;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .delete-expense-btn {
+                padding: 6px 8px !important;
+                font-size: 0.7rem !important;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .shop-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .number-btn {
+            padding: 18px;
+            font-size: 1.3rem;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .number-btn:active {
+            background: #bdc3c7;
+            transform: scale(0.95);
+        }
+
+        .action-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 18px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:active {
+            background: #219653;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:active {
+            background: #c0392b;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:active {
+            background: #e67e22;
+        }
+
+        .result-section {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .calculation {
+            text-align: center;
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+        }
+
+        .summary-box {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #bdc3c7;
+        }
+
+        .summary-total {
+            font-weight: bold;
+            border-top: 2px solid var(--primary);
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 1.2rem;
+        }
+
+        .chart-container {
+            margin-top: 25px;
+            position: relative;
+            height: 300px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        .info-text {
+            text-align: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .field-active {
+            background: #e3f2fd !important;
+            border-color: var(--secondary) !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .current-amount {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .auto-update-notice {
+            background: #e8f5e8;
+            border: 1px solid #27ae60;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .date-range-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Footer Styles */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .footer-brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .footer-contact {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-contact div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-contact i {
+            color: var(--success);
+        }
+
+        .footer-copyright {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .action-btns {
+                grid-template-columns: 1fr;
+            }
+
+            .number-btn {
+                padding: 15px;
+                font-size: 1.2rem;
+            }
+
+            .date-range-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-contact {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .tabs, .btn, .number-pad-container {
+                display: none !important;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .card {
+                border: none;
+                padding: 15px;
+            }
+
+            footer {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="shop-info">
+                <div>Shop Name: <span id="shop-name"></span></div>
+                <div>TIN No: <span id="tin-number"></span></div>
+            </div>
+            <div class="logo">
+                <i class="fas fa-cash-register"></i>
+                <span>Food Shop Accounting</span>
+            </div>
+            <div class="date-display" id="current-date">Loading...</div>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="daily-sales">Daily Sales</div>
+            <div class="tab" data-tab="expenses">Expenses</div>
+            <div class="tab" data-tab="reports">Reports</div>
+            <div class="tab" data-tab="vendors">Vendors</div>
+            <div class="tab" data-tab="settings">Settings</div>
+        </div>
+
+        <!-- Daily Sales Tab -->
+        <div class="tab-content active" id="daily-sales">
+            <div class="card">
+                <h2><i class="fas fa-calculator"></i> Daily Sales Calculation</h2>
+
+                <div class="input-group">
+                    <label for="opening-balance">Opening Cash Balance</label>
+                    <input type="text" class="input-field numeric" id="opening-balance" placeholder="0.00" readonly data-numeric="true">
+                </div>
+
+                <div class="input-group">
+                    <label for="payouts">Today's Payouts</label>
+                    <input type="text" class="input-field numeric" id="payouts" placeholder="0.00" readonly>
+                    <div class="auto-update-notice">
+                        <i class="fas fa-sync-alt"></i>
+                        Auto-updated from expenses recorded today
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="closing-balance">Closing Cash Balance</label>
+                    <input type="text" class="input-field numeric" id="closing-balance" placeholder="0.00" readonly data-numeric="true">
+                </div>
+
+                <div class="number-pad-container">
+                    <div class="current-amount" id="current-amount-display">Enter amount: $0.00</div>
+                    <div class="number-pad">
+                        <button class="number-btn">1</button>
+                        <button class="number-btn">2</button>
+                        <button class="number-btn">3</button>
+                        <button class="number-btn">4</button>
+                        <button class="number-btn">5</button>
+                        <button class="number-btn">6</button>
+                        <button class="number-btn">7</button>
+                        <button class="number-btn">8</button>
+                        <button class="number-btn">9</button>
+                        <button class="number-btn">.</button>
+                        <button class="number-btn">0</button>
+                        <button class="number-btn" style="background: var(--danger); color: white;">←</button>
+                    </div>
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-success" id="calculate-btn">
+                        <i class="fas fa-calculator"></i> CALCULATE SALES
+                    </button>
+                    <button class="btn btn-primary" id="save-day-btn">
+                        <i class="fas fa-save"></i> SAVE DAY
+                    </button>
+                </div>
+
+                <div class="result-section" id="result-section">
+                    <div class="result" id="sales-result">$0.00</div>
+                    <div class="calculation" id="calculation-formula">
+                        (Closing Balance + Total Payouts) - Opening Balance = Daily Sales
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Recent Daily Records</h2>
+                <div id="recent-records">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No records yet. Start by calculating today's sales.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Tab -->
+        <div class="tab-content" id="expenses">
+            <div class="card">
+                <h2><i class="fas fa-money-bill-wave"></i> Add Expense</h2>
+
+                <div class="input-group">
+                    <label for="expense-category">Category</label>
+                    <select class="input-field" id="expense-category">
+                        <option value="Food Supply">Food Supply</option>
+                        <option value="Beverage">Beverage</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Equipment">Equipment</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="expense-description">Description</label>
+                    <input type="text" class="input-field" id="expense-description" placeholder="Enter expense description">
+                </div>
+
+                <div class="input-group">
+                    <label for="expense-amount">Amount</label>
+                    <input type="text" class="input-field numeric" id="expense-amount" placeholder="0.00" readonly data-numeric="true">
+                </div>
+
+                <div class="number-pad-container">
+                    <div class="current-amount" id="expense-amount-display">Enter amount: $0.00</div>
+                    <div class="number-pad">
+                        <button class="number-btn">1</button>
+                        <button class="number-btn">2</button>
+                        <button class="number-btn">3</button>
+                        <button class="number-btn">4</button>
+                        <button class="number-btn">5</button>
+                        <button class="number-btn">6</button>
+                        <button class="number-btn">7</button>
+                        <button class="number-btn">8</button>
+                        <button class="number-btn">9</button>
+                        <button class="number-btn">.</button>
+                        <button class="number-btn">0</button>
+                        <button class="number-btn" style="background: var(--danger); color: white;">←</button>
+                    </div>
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-success" id="add-expense-btn">
+                        <i class="fas fa-plus"></i> ADD EXPENSE
+                    </button>
+                    <button class="btn btn-danger" id="reset-expense-btn">
+                        <i class="fas fa-redo"></i> RESET
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-list"></i> Today's Expenses</h2>
+                <div id="expenses-list">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No expenses recorded today.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div class="tab-content" id="reports">
+            <div class="card">
+                <h2><i class="fas fa-chart-bar"></i> Generate Report</h2>
+
+                <div class="input-group">
+                    <label for="report-type">Report Type</label>
+                    <select class="input-field" id="report-type">
+                        <option value="daily">Daily Report</option>
+                        <option value="monthly">Monthly Report</option>
+                        <option value="custom">Custom Date Range</option>
+                    </select>
+                </div>
+
+                <div class="input-group" id="daily-report-inputs">
+                    <label for="report-date">Select Date</label>
+                    <input type="date" class="input-field" id="report-date">
+                </div>
+
+                <div class="input-group hidden" id="monthly-report-inputs">
+                    <label for="report-month">Select Month</label>
+                    <input type="month" class="input-field" id="report-month">
+                </div>
+
+                <div class="input-group hidden" id="custom-range-inputs">
+                    <label>Date Range</label>
+                    <div class="date-range-inputs">
+                        <input type="date" class="input-field" id="start-date" placeholder="Start Date">
+                        <input type="date" class="input-field" id="end-date" placeholder="End Date">
+                    </div>
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-primary" id="generate-report-btn">
+                        <i class="fas fa-chart-pie"></i> GENERATE REPORT
+                    </button>
+                    <button class="btn btn-warning" id="print-report-btn">
+                        <i class="fas fa-print"></i> PRINT REPORT
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> Report Results</h2>
+                <div id="report-results">
+                    <div class="empty-state">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>Generate a report to view results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vendors Tab -->
+        <div class="tab-content" id="vendors">
+            <div class="card">
+                <h2><i class="fas fa-truck"></i> Vendor Management</h2>
+
+                <div class="input-group">
+                    <label for="vendor-name">Vendor Name</label>
+                    <input type="text" class="input-field" id="vendor-name" placeholder="Enter vendor name">
+                </div>
+
+                <div class="input-group">
+                    <label for="vendor-contact">Contact Information</label>
+                    <input type="text" class="input-field" id="vendor-contact" placeholder="Phone/Email">
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-success" id="add-vendor-btn">
+                        <i class="fas fa-plus"></i> ADD VENDOR
+                    </button>
+                    <button class="btn btn-danger" id="reset-vendor-btn">
+                        <i class="fas fa-redo"></i> RESET
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-address-book"></i> Vendor List</h2>
+                <div id="vendors-list">
+                    <div class="empty-state">
+                        <i class="fas fa-address-book"></i>
+                        <p>No vendors added yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div class="tab-content" id="settings">
+            <div class="card">
+                <h2><i class="fas fa-cog"></i> System Settings</h2>
+
+                <div class="input-group">
+                    <label>Data Management</label>
+                    <div class="info-text">
+                        Manage your application data and reset to factory defaults
+                    </div>
+                </div>
+
+                <div class="action-btns">
+                    <button class="btn btn-warning" id="export-data-btn">
+                        <i class="fas fa-download"></i> EXPORT DATA
+                    </button>
+                     <button class="btn btn-primary" id="import-data-btn">
+                        <i class="fas fa-upload"></i> IMPORT DATA
+                    </button>
+                    <button class="btn btn-danger" id="reset-data-btn">
+                        <i class="fas fa-trash-alt"></i> RESET ALL DATA
+                    </button>
+                </div>
+                <input type="file" id="import-file-input" accept=".json" style="display: none;">
+                <div class="result-section">
+                    <h3>Data Statistics</h3>
+                    <div class="summary-box">
+                        <div class="summary-item">
+                            <span>Daily Records:</span>
+                            <span id="stats-daily">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Expense Records:</span>
+                            <span id="stats-expenses">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Vendor Records:</span>
+                            <span id="stats-vendors">0</span>
+                        </div>
+                        <div class="summary-item summary-total">
+                            <span>Total Records:</span>
+                            <span id="stats-total">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-brand">Han Data Services</div>
+            <div class="footer-contact">
+                <div>
+                    <i class="fas fa-phone"></i>
+                    <span>Telephone: 012-3952333</span>
+                </div>
+                <div>
+                    <i class="fas fa-envelope"></i>
+                    <span>Email: han_pok_kwong@hotmail.com</span>
+                </div>
+            </div>
+            <div class="footer-copyright">
+                &copy; 2023 Han Data Services. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set current date
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        // Set default dates for reports
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('report-date').value = today;
+
+        const currentMonth = new Date().toISOString().slice(0, 7);
+        document.getElementById('report-month').value = currentMonth;
+
+        // Set default date range (last 7 days)
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        document.getElementById('start-date').value = oneWeekAgo.toISOString().split('T')[0];
+        document.getElementById('end-date').value = today;
+
+        // Global variables
+        let currentInput = null;
+        let dailyRecords = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let vendors = JSON.parse(localStorage.getItem('vendors')) || [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            updateRecentRecords();
+            updateExpensesList();
+            updateVendorsList();
+            updatePayoutsFromExpenses(); // Auto-update payouts from expenses
+        });
+
+        function initializeApp() {
+            // Set up tab navigation
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs and content
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    document.querySelectorAll('.input-field').forEach(f => f.classList.remove('field-active'));
+
+                    // Add active class to clicked tab and corresponding content
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.tab).classList.add('active');
+
+                    // Reset currentInput based on active tab and set default field as active
+                    if (this.dataset.tab === 'daily-sales') {
+                        currentInput = document.getElementById('opening-balance');
+                        currentInput.classList.add('field-active');
+                        updatePayoutsFromExpenses();
+                    } else if (this.dataset.tab === 'expenses') {
+                        currentInput = document.getElementById('expense-amount');
+                        currentInput.classList.add('field-active');
+                    } else if (this.dataset.tab === 'settings') {
+                        updateSettingsStats();
+                    }
+
+                    updateAmountDisplay();
+                });
+            });
+
+            // Set up input field focus - for ALL numeric fields in both tabs
+            document.querySelectorAll('.input-field[data-numeric="true"]').forEach(field => {
+                field.addEventListener('click', function() {
+                    currentInput = this;
+                    // Highlight active field
+                    document.querySelectorAll('.input-field').forEach(f => f.classList.remove('field-active'));
+                    this.classList.add('field-active');
+                    updateAmountDisplay();
+                });
+            });
+
+            // Set up number pad - for ALL numeric fields
+            document.querySelectorAll('.number-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!currentInput || !currentInput.hasAttribute('data-numeric')) return;
+
+                    const value = this.textContent;
+                    let currentValue = currentInput.value.replace('$', '').replace(',', '').trim();
+
+                    // Remove trailing .00 if present
+                    if (currentValue.endsWith('.00')) {
+                        currentValue = currentValue.slice(0, -3);
+                    }
+
+                    if (value === '←') {
+                        // Backspace
+                        if (currentValue.length > 1) {
+                            currentInput.value = formatNumber(currentValue.slice(0, -1));
+                        } else {
+                            currentInput.value = '0.00';
+                        }
+                    } else if (value === '.') {
+                        // Decimal point
+                        if (!currentValue.includes('.')) {
+                            currentInput.value = currentValue + '.00';
+                        }
+                    } else {
+                        // Numbers
+                        if (currentValue === '0.00' || currentValue === '0') {
+                            currentInput.value = formatNumber(value);
+                        } else if (currentValue.includes('.')) {
+                            const parts = currentValue.split('.');
+                            if (parts[1].length < 2) {
+                                currentInput.value = formatNumber(parts[0] + '.' + parts[1] + value);
+                            } else {
+                                // If already has 2 decimal places, replace the last digit
+                                currentInput.value = formatNumber(parts[0] + '.' + parts[1].slice(0,1) + value);
+                            }
+                        } else {
+                            currentInput.value = formatNumber(currentValue + value);
+                        }
+                    }
+
+                    updateAmountDisplay();
+                });
+            });
+
+            // Set up calculate button
+            document.getElementById('calculate-btn').addEventListener('click', calculateSales);
+
+            // Set up save day button
+            document.getElementById('save-day-btn').addEventListener('click', saveDailyRecord);
+
+            // Set up add expense button
+            document.getElementById('add-expense-btn').addEventListener('click', addExpenseFromForm);
+
+            // Set up reset expense button
+            document.getElementById('reset-expense-btn').addEventListener('click', function() {
+                document.getElementById('expense-description').value = '';
+                document.getElementById('expense-amount').value = '0.00';
+                updateAmountDisplay();
+            });
+
+            // Set up report type change
+            document.getElementById('report-type').addEventListener('change', function() {
+                const dailyInputs = document.getElementById('daily-report-inputs');
+                const monthlyInputs = document.getElementById('monthly-report-inputs');
+                const customInputs = document.getElementById('custom-range-inputs');
+
+                // Hide all first
+                dailyInputs.classList.add('hidden');
+                monthlyInputs.classList.add('hidden');
+                customInputs.classList.add('hidden');
+
+                // Show selected one
+                if (this.value === 'daily') {
+                    dailyInputs.classList.remove('hidden');
+                } else if (this.value === 'monthly') {
+                    monthlyInputs.classList.remove('hidden');
+                } else if (this.value === 'custom') {
+                    customInputs.classList.remove('hidden');
+                }
+            });
+
+            // Set up generate report button
+            document.getElementById('generate-report-btn').addEventListener('click', generateReport);
+
+            // Set up print report button
+            document.getElementById('print-report-btn').addEventListener('click', function() {
+                window.print();
+            });
+
+            // Set up add vendor button
+            document.getElementById('add-vendor-btn').addEventListener('click', addVendor);
+
+            // Set up reset vendor button
+            document.getElementById('reset-vendor-btn').addEventListener('click', function() {
+                document.getElementById('vendor-name').value = '';
+                document.getElementById('vendor-contact').value = '';
+            });
+
+            // Set up reset data button
+            document.getElementById('reset-data-btn').addEventListener('click', function() {
+                if (confirm('⚠️ WARNING: This will delete ALL data including daily records, expenses, and vendors. This action cannot be undone!\n\nAre you sure you want to reset all data?')) {
+                    resetAllData();
+                    updateSettingsStats();
+                }
+            });
+
+            // Set up export data button
+            document.getElementById('export-data-btn').addEventListener('click', exportData);
+
+            // Set up export data button
+document.getElementById('export-data-btn').addEventListener('click', exportData);
+
+// Set up import data button
+document.getElementById('import-data-btn').addEventListener('click', function() {
+    document.getElementById('import-file-input').click();
+});
+
+// Handle file selection
+document.getElementById('import-file-input').addEventListener('change', handleFileImport);
+
+function handleFileImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        try {
+            const importedData = JSON.parse(e.target.result);
+
+            // Validate the imported data structure
+            if (!isValidDataFormat(importedData)) {
+                alert('❌ Invalid data file format. Please select a valid backup file.');
+                return;
+            }
+
+            // Show confirmation with data preview
+            showImportConfirmation(importedData);
+
+        } catch (error) {
+            alert('❌ Error reading file: ' + error.message);
+        }
+    };
+
+    reader.onerror = function() {
+        alert('❌ Error reading file');
+    };
+
+    reader.readAsText(file);
+
+    // Reset file input
+    event.target.value = '';
+}
+
+function isValidDataFormat(data) {
+    // Basic validation for the data structure
+    return data &&
+           typeof data === 'object' &&
+           Array.isArray(data.dailyRecords) &&
+           Array.isArray(data.expenses) &&
+           Array.isArray(data.vendors) &&
+           data.version;
+}
+
+function showImportConfirmation(importedData) {
+    const dailyCount = importedData.dailyRecords.length;
+    const expenseCount = importedData.expenses.length;
+    const vendorCount = importedData.vendors.length;
+    const exportDate = importedData.exportDate ? new Date(importedData.exportDate).toLocaleDateString() : 'Unknown';
+
+    const confirmation = confirm(
+        `📊 Data Import Preview:\n\n` +
+        `• Daily Records: ${dailyCount}\n` +
+        `• Expense Records: ${expenseCount}\n` +
+        `• Vendor Records: ${vendorCount}\n` +
+        `• Exported on: ${exportDate}\n\n` +
+        `⚠️ WARNING: This will replace ALL current data!\n\n` +
+        `Do you want to proceed with import?`
+    );
+
+    if (confirmation) {
+        importData(importedData);
+    }
+}
+
+function importData(importedData) {
+    try {
+        // Replace all data with imported data
+        dailyRecords = importedData.dailyRecords || [];
+        expenses = importedData.expenses || [];
+        vendors = importedData.vendors || [];
+
+        // Save to localStorage
+        localStorage.setItem('dailyRecords', JSON.stringify(dailyRecords));
+        localStorage.setItem('expenses', JSON.stringify(expenses));
+        localStorage.setItem('vendors', JSON.stringify(vendors));
+
+        // Update all UI components
+        updateRecentRecords();
+        updateExpensesList();
+        updateVendorsList();
+        updatePayoutsFromExpenses();
+        updateSettingsStats();
+
+        // Show success message
+        alert(`✅ Data imported successfully!\n\n` +
+              `• ${dailyRecords.length} daily records loaded\n` +
+              `• ${expenses.length} expense records loaded\n` +
+              `• ${vendors.length} vendor records loaded`);
+
+    } catch (error) {
+        alert('❌ Error importing data: ' + error.message);
+    }
+}
+
+            // Initialize input fields
+            document.getElementById('opening-balance').value = '0.00';
+            document.getElementById('payouts').value = '0.00';
+            document.getElementById('closing-balance').value = '0.00';
+            document.getElementById('expense-amount').value = '0.00';
+
+            // Set first input as active by default based on active tab
+            if (document.getElementById('daily-sales').classList.contains('active')) {
+                document.getElementById('opening-balance').classList.add('field-active');
+                currentInput = document.getElementById('opening-balance');
+            } else if (document.getElementById('expenses').classList.contains('active')) {
+                document.getElementById('expense-amount').classList.add('field-active');
+                currentInput = document.getElementById('expense-amount');
+            }
+            updateAmountDisplay();
+        }
+
+        function updateAmountDisplay() {
+            if (!currentInput) return;
+
+            const display = currentInput.value;
+            let displayElement = null;
+
+            // Determine which display to update based on current active tab
+            if (document.getElementById('daily-sales').classList.contains('active')) {
+                displayElement = document.getElementById('current-amount-display');
+            } else if (document.getElementById('expenses').classList.contains('active')) {
+                displayElement = document.getElementById('expense-amount-display');
+            }
+
+            if (displayElement) {
+                displayElement.textContent = `Enter amount: $${display}`;
+            }
+        }
+
+        function updatePayoutsFromExpenses() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayExpenses = expenses.filter(expense => expense.date === today);
+            const totalPayouts = todayExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+
+            document.getElementById('payouts').value = formatNumber(totalPayouts);
+        }
+
+        function formatNumber(num) {
+            const number = parseFloat(num);
+            if (isNaN(number)) return '0.00';
+            return number.toFixed(2);
+        }
+
+        function calculateSales() {
+            const opening = parseFloat(document.getElementById('opening-balance').value) || 0;
+            const payouts = parseFloat(document.getElementById('payouts').value) || 0;
+            const closing = parseFloat(document.getElementById('closing-balance').value) || 0;
+
+            if (closing === 0) {
+                alert('Please enter closing balance');
+                return;
+            }
+
+            // CORRECTED FORMULA: Daily Sales = Closing + Payouts - Opening
+            const cashSales = closing + payouts - opening;
+
+            // Update result
+            document.getElementById('sales-result').textContent = '$' + cashSales.toFixed(2);
+            document.getElementById('calculation-formula').innerHTML =
+                `Closing (${closing.toFixed(2)}) + Payouts (${payouts.toFixed(2)}) - Opening (${opening.toFixed(2)}) = $${cashSales.toFixed(2)}`;
+
+            // Show result section
+            document.getElementById('result-section').style.display = 'block';
+        }
+
+        function saveDailyRecord() {
+            const opening = parseFloat(document.getElementById('opening-balance').value) || 0;
+            const payouts = parseFloat(document.getElementById('payouts').value) || 0;
+            const closing = parseFloat(document.getElementById('closing-balance').value) || 0;
+            const cashSales = closing + payouts - opening;
+
+            if (!closing) {
+                alert('Please enter closing balance and calculate sales first');
+                return;
+            }
+
+            const record = {
+                date: new Date().toISOString().split('T')[0],
+                opening: opening,
+                payouts: payouts,
+                closing: closing,
+                sales: cashSales,
+                timestamp: new Date().toISOString()
+            };
+
+            // Check if record for today already exists
+            const existingIndex = dailyRecords.findIndex(r => r.date === record.date);
+
+            if (existingIndex !== -1) {
+                // Update existing record
+                dailyRecords[existingIndex] = record;
+            } else {
+                // Add new record
+                dailyRecords.push(record);
+            }
+
+            // Save to localStorage
+            localStorage.setItem('dailyRecords', JSON.stringify(dailyRecords));
+
+            // Update UI
+            updateRecentRecords();
+
+            // Reset form
+            document.getElementById('opening-balance').value = '0.00';
+            document.getElementById('payouts').value = '0.00';
+            document.getElementById('closing-balance').value = '0.00';
+            document.getElementById('sales-result').textContent = '$0.00';
+
+            alert('Daily record saved successfully!');
+        }
+
+        function updateRecentRecords() {
+            const container = document.getElementById('recent-records');
+
+            if (dailyRecords.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No records yet. Start by calculating today's sales.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by date (newest first)
+            const sortedRecords = [...dailyRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Opening</th>
+                            <th>Payouts</th>
+                            <th>Closing</th>
+                            <th>Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            sortedRecords.slice(0, 10).forEach(record => {
+                html += `
+                    <tr>
+                        <td>${formatDate(record.date)}</td>
+                        <td>$${record.opening.toFixed(2)}</td>
+                        <td>$${record.payouts.toFixed(2)}</td>
+                        <td>$${record.closing.toFixed(2)}</td>
+                        <td>$${record.sales.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function addExpenseFromForm() {
+            const category = document.getElementById('expense-category').value;
+            const description = document.getElementById('expense-description').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value) || 0;
+
+            if (!description.trim()) {
+                alert('Please enter a description for the expense');
+                return;
+            }
+
+            if (amount <= 0) {
+                alert('Please enter a valid amount greater than 0');
+                return;
+            }
+
+            addExpense(category, description, amount);
+
+            // Reset form
+            document.getElementById('expense-description').value = '';
+            document.getElementById('expense-amount').value = '0.00';
+            updateAmountDisplay();
+        }
+
+        function addExpense(category, description, amount) {
+            const expense = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                category: category,
+                description: description,
+                amount: amount,
+                timestamp: new Date().toISOString()
+            };
+
+            expenses.push(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+
+            updateExpensesList();
+            updatePayoutsFromExpenses(); // Auto-update the payouts total
+
+            alert('Expense added successfully! Payouts total updated automatically.');
+        }
+
+        function updateExpensesList() {
+    const container = document.getElementById('expenses-list');
+    const today = new Date().toISOString().split('T')[0];
+    const todayExpenses = expenses.filter(expense => expense.date === today);
+
+    if (todayExpenses.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-receipt"></i>
+                <p>No expenses recorded today.</p>
+            </div>
+        `;
+        return;
+    }
+
+    let html = `
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    todayExpenses.forEach(expense => {
+        html += `
+            <tr>
+                <td>${expense.category}</td>
+                <td>${expense.description}</td>
+                <td>$${expense.amount.toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-danger delete-expense-btn" data-id="${expense.id}" style="padding: 8px 12px; font-size: 0.8rem;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    // Add total row
+    const total = todayExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+    html += `
+            <tr style="background: var(--light); font-weight: bold;">
+                <td colspan="2">TOTAL</td>
+                <td>$${total.toFixed(2)}</td>
+                <td></td>
+            </tr>
+        </tbody>
+        </table>
+    `;
+
+    container.innerHTML = html;
+
+    // Add event listeners to delete buttons
+    document.querySelectorAll('.delete-expense-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const expenseId = parseInt(this.getAttribute('data-id'));
+            deleteExpense(expenseId);
+        });
+    });
+}
+
+function deleteExpense(expenseId) {
+    if (confirm('Are you sure you want to delete this expense?')) {
+        // Find the expense index
+        const expenseIndex = expenses.findIndex(expense => expense.id === expenseId);
+
+        if (expenseIndex !== -1) {
+            // Remove the expense from the array
+            expenses.splice(expenseIndex, 1);
+
+            // Save to localStorage
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+
+            // Update UI
+            updateExpensesList();
+            updatePayoutsFromExpenses(); // Update payouts total
+
+            alert('Expense deleted successfully!');
+        }
+    }
+}
+
+
+        function addVendor() {
+            const name = document.getElementById('vendor-name').value.trim();
+            const contact = document.getElementById('vendor-contact').value.trim();
+
+            if (!name) {
+                alert('Please enter a vendor name');
+                return;
+            }
+
+            const vendor = {
+                id: Date.now(),
+                name: name,
+                contact: contact,
+                timestamp: new Date().toISOString()
+            };
+
+            vendors.push(vendor);
+            localStorage.setItem('vendors', JSON.stringify(vendors));
+
+            updateVendorsList();
+
+            // Reset form
+            document.getElementById('vendor-name').value = '';
+            document.getElementById('vendor-contact').value = '';
+        }
+
+        function updateVendorsList() {
+            const container = document.getElementById('vendors-list');
+
+            if (vendors.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-address-book"></i>
+                        <p>No vendors added yet.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact</th>
+                            <th>Added On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            vendors.forEach(vendor => {
+                html += `
+                    <tr>
+                        <td>${vendor.name}</td>
+                        <td>${vendor.contact}</td>
+                        <td>${formatDate(vendor.timestamp.split('T')[0])}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const container = document.getElementById('report-results');
+
+            if (reportType === 'daily') {
+                const date = document.getElementById('report-date').value;
+                generateDailyReport(date, container);
+            } else if (reportType === 'monthly') {
+                const month = document.getElementById('report-month').value;
+                generateMonthlyReport(month, container);
+            } else if (reportType === 'custom') {
+                const startDate = document.getElementById('start-date').value;
+                const endDate = document.getElementById('end-date').value;
+                generateCustomRangeReport(startDate, endDate, container);
+            }
+        }
+
+        function generateDailyReport(date, container) {
+            const dayRecords = dailyRecords.filter(record => record.date === date);
+            const dayExpenses = expenses.filter(expense => expense.date === date);
+
+            if (dayRecords.length === 0 && dayExpenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>No data available for selected date.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="summary-box">';
+            html += '<h3>Daily Report - ' + formatDate(date) + '</h3>';
+
+            if (dayRecords.length > 0) {
+                const record = dayRecords[0];
+                html += `
+                    <div class="summary-item">
+                        <span>Opening Balance:</span>
+                        <span>$${record.opening.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Payouts:</span>
+                        <span>$${record.payouts.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Closing Balance:</span>
+                        <span>$${record.closing.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item summary-total">
+                        <span>Daily Sales:</span>
+                        <span>$${record.sales.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            if (dayExpenses.length > 0) {
+                html += '<h3 style="margin-top: 20px;">Expenses</h3>';
+
+                const expensesByCategory = {};
+                dayExpenses.forEach(expense => {
+                    if (!expensesByCategory[expense.category]) {
+                        expensesByCategory[expense.category] = 0;
+                    }
+                    expensesByCategory[expense.category] += expense.amount;
+                });
+
+                let totalExpenses = 0;
+                for (const category in expensesByCategory) {
+                    html += `
+                        <div class="summary-item">
+                            <span>${category}:</span>
+                            <span>$${expensesByCategory[category].toFixed(2)}</span>
+                        </div>
+                    `;
+                    totalExpenses += expensesByCategory[category];
+                }
+
+                html += `
+                    <div class="summary-item summary-total">
+                        <span>Total Expenses:</span>
+                        <span>$${totalExpenses.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        function generateMonthlyReport(month, container) {
+            const monthRecords = dailyRecords.filter(record => record.date.startsWith(month));
+            const monthExpenses = expenses.filter(expense => expense.date.startsWith(month));
+
+            if (monthRecords.length === 0 && monthExpenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>No data available for selected month.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="summary-box">';
+            html += '<h3>Monthly Report - ' + formatMonth(month) + '</h3>';
+
+            if (monthRecords.length > 0) {
+                const totalSales = monthRecords.reduce((sum, record) => sum + record.sales, 0);
+                const totalPayouts = monthRecords.reduce((sum, record) => sum + record.payouts, 0);
+                const totalOpening = monthRecords.reduce((sum, record) => sum + record.opening, 0);
+                const totalClosing = monthRecords.reduce((sum, record) => sum + record.closing, 0);
+
+                html += `
+                    <div class="summary-item">
+                        <span>Total Opening Balance:</span>
+                        <span>$${totalOpening.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Payouts:</span>
+                        <span>$${totalPayouts.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Closing Balance:</span>
+                        <span>$${totalClosing.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item summary-total">
+                        <span>Total Sales:</span>
+                        <span>$${totalSales.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            if (monthExpenses.length > 0) {
+                html += '<h3 style="margin-top: 20px;">Expenses by Category</h3>';
+
+                const expensesByCategory = {};
+                monthExpenses.forEach(expense => {
+                    if (!expensesByCategory[expense.category]) {
+                        expensesByCategory[expense.category] = 0;
+                    }
+                    expensesByCategory[expense.category] += expense.amount;
+                });
+
+                let totalExpenses = 0;
+                for (const category in expensesByCategory) {
+                    html += `
+                        <div class="summary-item">
+                            <span>${category}:</span>
+                            <span>$${expensesByCategory[category].toFixed(2)}</span>
+                        </div>
+                    `;
+                    totalExpenses += expensesByCategory[category];
+                }
+
+                html += `
+                    <div class="summary-item summary-total">
+                        <span>Total Expenses:</span>
+                        <span>$${totalExpenses.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+
+            // Add chart if we have data
+            if (monthRecords.length > 0) {
+                html += '<div class="chart-container"><canvas id="monthlyChart"></canvas></div>';
+            }
+
+            container.innerHTML = html;
+
+            // Draw chart if we have data
+            if (monthRecords.length > 0) {
+                drawMonthlyChart(month, monthRecords);
+            }
+        }
+
+        function generateCustomRangeReport(startDate, endDate, container) {
+            if (!startDate || !endDate) {
+                alert('Please select both start and end dates');
+                return;
+            }
+
+            if (startDate > endDate) {
+                alert('Start date cannot be after end date');
+                return;
+            }
+
+            const rangeRecords = dailyRecords.filter(record =>
+                record.date >= startDate && record.date <= endDate
+            );
+            const rangeExpenses = expenses.filter(expense =>
+                expense.date >= startDate && expense.date <= endDate
+            );
+
+            if (rangeRecords.length === 0 && rangeExpenses.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>No data available for selected date range.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div class="summary-box">';
+            html += `<h3>Custom Range Report - ${formatDate(startDate)} to ${formatDate(endDate)}</h3>`;
+
+            if (rangeRecords.length > 0) {
+                const totalSales = rangeRecords.reduce((sum, record) => sum + record.sales, 0);
+                const totalPayouts = rangeRecords.reduce((sum, record) => sum + record.payouts, 0);
+                const totalOpening = rangeRecords.reduce((sum, record) => sum + record.opening, 0);
+                const totalClosing = rangeRecords.reduce((sum, record) => sum + record.closing, 0);
+                const dayCount = rangeRecords.length;
+
+                html += `
+                    <div class="summary-item">
+                        <span>Report Period:</span>
+                        <span>${dayCount} day(s)</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Opening Balance:</span>
+                        <span>$${totalOpening.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Payouts:</span>
+                        <span>$${totalPayouts.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total Closing Balance:</span>
+                        <span>$${totalClosing.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Average Daily Sales:</span>
+                        <span>$${(totalSales / dayCount).toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item summary-total">
+                        <span>Total Sales:</span>
+                        <span>$${totalSales.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            if (rangeExpenses.length > 0) {
+                html += '<h3 style="margin-top: 20px;">Expenses by Category</h3>';
+
+                const expensesByCategory = {};
+                rangeExpenses.forEach(expense => {
+                    if (!expensesByCategory[expense.category]) {
+                        expensesByCategory[expense.category] = 0;
+                    }
+                    expensesByCategory[expense.category] += expense.amount;
+                });
+
+                let totalExpenses = 0;
+                for (const category in expensesByCategory) {
+                    html += `
+                        <div class="summary-item">
+                            <span>${category}:</span>
+                            <span>$${expensesByCategory[category].toFixed(2)}</span>
+                        </div>
+                    `;
+                    totalExpenses += expensesByCategory[category];
+                }
+
+                html += `
+                    <div class="summary-item summary-total">
+                        <span>Total Expenses:</span>
+                        <span>$${totalExpenses.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+
+            // Add chart if we have data
+            if (rangeRecords.length > 0) {
+                html += '<div class="chart-container"><canvas id="rangeChart"></canvas></div>';
+            }
+
+            container.innerHTML = html;
+
+            // Draw chart if we have data
+            if (rangeRecords.length > 0) {
+                drawRangeChart(rangeRecords);
+            }
+        }
+
+        function drawMonthlyChart(month, records) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+
+            // Group records by day
+            const dailySales = {};
+            records.forEach(record => {
+                const day = record.date.split('-')[2];
+                dailySales[day] = record.sales;
+            });
+
+            // Create arrays for chart
+            const days = Object.keys(dailySales).sort((a, b) => a - b);
+            const sales = days.map(day => dailySales[day]);
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: days.map(day => `Day ${day}`),
+                    datasets: [{
+                        label: 'Daily Sales',
+                        data: sales,
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function drawRangeChart(records) {
+            const ctx = document.getElementById('rangeChart').getContext('2d');
+
+            // Sort records by date
+            const sortedRecords = records.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            // Create arrays for chart
+            const dates = sortedRecords.map(record => formatDate(record.date));
+            const sales = sortedRecords.map(record => record.sales);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Daily Sales',
+                        data: sales,
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderColor: 'rgba(52, 152, 219, 1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function formatMonth(monthString) {
+            const [year, month] = monthString.split('-');
+            const date = new Date(year, month - 1);
+            return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long' });
+        }
+
+        // Settings functions
+        function updateSettingsStats() {
+            document.getElementById('stats-daily').textContent = dailyRecords.length;
+            document.getElementById('stats-expenses').textContent = expenses.length;
+            document.getElementById('stats-vendors').textContent = vendors.length;
+            document.getElementById('stats-total').textContent = dailyRecords.length + expenses.length + vendors.length;
+        }
+
+        function exportData() {
+    const data = {
+        dailyRecords: dailyRecords,
+        expenses: expenses,
+        vendors: vendors,
+        exportDate: new Date().toISOString(),
+        version: '1.0',
+        recordCount: {
+            daily: dailyRecords.length,
+            expenses: expenses.length,
+            vendors: vendors.length
+        }
+    };
+
+    const dataStr = JSON.stringify(data, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = `foodshop-backup-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+
+    alert('✅ Data exported successfully!\n\n' +
+          `File: ${link.download}\n` +
+          `Records: ${dailyRecords.length} daily, ${expenses.length} expenses, ${vendors.length} vendors`);
+}
+
+        function resetAllData() {
+            // Clear all data from localStorage
+            localStorage.removeItem('dailyRecords');
+            localStorage.removeItem('expenses');
+            localStorage.removeItem('vendors');
+
+            // Reset global variables
+            dailyRecords = [];
+            expenses = [];
+            vendors = [];
+
+            // Reset all form fields
+            document.getElementById('opening-balance').value = '0.00';
+            document.getElementById('payouts').value = '0.00';
+            document.getElementById('closing-balance').value = '0.00';
+            document.getElementById('sales-result').textContent = '$0.00';
+            document.getElementById('expense-description').value = '';
+            document.getElementById('expense-amount').value = '0.00';
+            document.getElementById('vendor-name').value = '';
+            document.getElementById('vendor-contact').value = '';
+
+            // Update all displays
+            updateRecentRecords();
+            updateExpensesList();
+            updateVendorsList();
+            updateAmountDisplay();
+            updateSettingsStats();
+
+            // Show success message
+            alert('✅ All data has been reset successfully! The system is now back to zero.');
+        }
+    </script>
+</body>
+</html>
